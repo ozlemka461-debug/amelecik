@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Özel Dosya</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&display=swap');
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #2a0a1f 0%, #0e0612 55%, #070309 100%);
+      color: #fff;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+      overflow-y: auto;
+      padding: 20px;
+      position: relative;
+    }
+
+    /* Arka plan neon küreler */
+    .glow-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.35;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .orb-pink {
+      width: 240px;
+      height: 240px;
+      background: #ff4fa3;
+      top: -60px;
+      left: -60px;
+    }
+    .orb-red {
+      width: 260px;
+      height: 260px;
+      background: #e61c3a;
+      bottom: -80px;
+      right: -60px;
+    }
+
+    /* Arka plan partikülleri */
+    .particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .particle {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0.6;
+      animation: floatUp linear infinite;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(105vh) scale(0.6); opacity: 0; }
+      15% { opacity: 0.7; }
+      85% { opacity: 0.7; }
+      100% { transform: translateY(-10vh) scale(1.1); opacity: 0; }
+    }
+
+    .container {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 400px;
+      background: rgba(20, 10, 24, 0.82);
+      border: 1px solid rgba(255, 79, 163, 0.35);
+      box-shadow: 0 0 30px rgba(255, 79, 163, 0.15), inset 0 0 20px rgba(230, 28, 58, 0.08);
+      backdrop-filter: blur(14px);
+      border-radius: 26px;
+      padding: 32px 24px;
+      text-align: center;
+      transition: all 0.4s ease;
+    }
+
+    .screen {
+      display: none;
+      animation: fadeIn 0.45s ease forwards;
+    }
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #ff99cc;
+      background: rgba(255, 79, 163, 0.14);
+      border: 1px solid rgba(255, 79, 163, 0.35);
+      padding: 5px 12px;
+      border-radius: 99px;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-size: 25px;
+      line-height: 1.25;
+      margin-bottom: 14px;
+      background: linear-gradient(135deg, #ffffff 0%, #ffb3d9 60%, #ff4d6d 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    p {
+      font-size: 15px;
+      color: #d8c7d4;
+      line-height: 1.5;
+      margin-bottom: 22px;
+    }
+
+    /* Hareketli Hello Kitty kafası */
+    .kitty-hero {
+      width: 112px;
+      height: 112px;
+      margin: 0 auto 18px;
+      filter: drop-shadow(0 0 18px rgba(255, 79, 163, 0.55));
+      animation: kittyWobble 2.8s ease-in-out infinite;
+    }
+    @keyframes kittyWobble {
+      0%, 100% { transform: translateY(0px) rotate(-4deg); }
+      50% { transform: translateY(-10px) rotate(4deg); }
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 15px 20px;
+      border: none;
+      border-radius: 16px;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      background: linear-gradient(135deg, #ff4fa3 0%, #e61c3a 100%);
+      box-shadow: 0 8px 24px rgba(255, 79, 163, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    /* 2. Ekran - Fotoğraf Alanı, Esprili Yazı ve Şıklar */
+    .joke-text {
+      position: relative;
+      z-index: 20;
+      font-size: 14px;
+      color: #ff99cc;
+      background: rgba(255, 79, 163, 0.14);
+      border: 1px solid rgba(255, 79, 163, 0.35);
+      padding: 8px 14px;
+      border-radius: 12px;
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    .meme-box {
+      position: relative;
+      z-index: 15;
+      width: 100%;
+      max-height: 210px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 79, 163, 0.45);
+      margin-bottom: 14px;
+      display: none;
+      background: #120816;
+    }
+    .meme-box.visible {
+      display: block;
+      animation: popIn 0.3s ease;
+    }
+    .meme-box img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      display: block;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+      z-index: 5;
+    }
+
+    .opt-btn {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      position: relative;
+      z-index: 1;
+    }
+    .opt-btn.correct {
+      background: linear-gradient(135deg, #ff4fa3 0%, #e61c3a 100%);
+      border-color: rgba(255, 255, 255, 0.4);
+      box-shadow: 0 6px 22px rgba(255, 79, 163, 0.45);
+      z-index: 8;
+      transform-origin: center top;
+    }
+    .opt-btn.special-ozlem {
+      border-color: rgba(255, 133, 179, 0.55);
+      background: rgba(255, 79, 163, 0.14);
+      color: #ffb3d9;
+    }
+
+    /* 2.5 Ekran - Zafer Fotoğrafı */
+    .victory-photo-wrap {
+      width: 100%;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 2px solid #ff4fa3;
+      box-shadow: 0 0 25px rgba(255, 79, 163, 0.4);
+      margin-bottom: 18px;
+      background: #120816;
+    }
+    .victory-photo-wrap img {
+      width: 100%;
+      max-height: 260px;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* 3. Ekran - Flip Kartlar */
+    .cards-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .flip-card {
+      perspective: 1000px;
+      height: 98px;
+      cursor: pointer;
+    }
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card.flipped .flip-inner {
+      transform: rotateY(180deg);
+    }
+    .flip-front, .flip-back {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      text-align: center;
+    }
+    .flip-front {
+      background: linear-gradient(135deg, rgba(255, 79, 163, 0.18), rgba(230, 28, 58, 0.18));
+      border: 1px dashed rgba(255, 102, 178, 0.65);
+      color: #ffb3d9;
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .flip-back {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 79, 163, 0.5);
+      color: #fff;
+      font-size: 13.5px;
+      line-height: 1.45;
+      transform: rotateY(180deg);
+    }
+
+    .btn-next-final {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+    .btn-next-final.ready {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* 4. Ekran - Ehliyet Sorusu ve Alkışlayan Kedi Videosu */
+    .quiz-feedback {
+      font-size: 14px;
+      color: #ff99cc;
+      background: rgba(255, 79, 163, 0.14);
+      border: 1px solid rgba(255, 79, 163, 0.35);
+      padding: 9px 14px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      font-weight: 600;
+      display: none;
+    }
+    .quiz-feedback.visible {
+      display: block;
+      animation: popIn 0.3s ease;
+    }
+
+    .video-wrap {
+      width: 100%;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 2px solid #ff4fa3;
+      box-shadow: 0 0 22px rgba(255, 79, 163, 0.35);
+      margin-bottom: 16px;
+      background: #120816;
+    }
+    .video-wrap video {
+      width: 100%;
+      height: auto;
+      max-height: 450px;
+      display: block;
+      object-fit: contain;
+      background: #000;
+    }
+
+    .coupon {
+      background: rgba(255, 79, 163, 0.12);
+      border: 1px dashed #ff4fa3;
+      border-radius: 16px;
+      padding: 16px;
+      margin-top: 10px;
+      margin-bottom: 16px;
+      font-size: 14px;
+      line-height: 1.55;
+      color: #ffe6f2;
+    }
+    .coupon strong {
+      display: block;
+      font-size: 16px;
+      color: #ff85b3;
+      margin-bottom: 6px;
+    }
+    .coruh-note {
+      display: block;
+      margin-top: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #ff99cc;
+    }
+
+    /* 5. Ekran - Çizilerek Çıkan Kocaman Kalp */
+    .heart-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 0 10px;
+    }
+    .big-heart-svg {
+      width: 100%;
+      max-width: 280px;
+      height: auto;
+      filter: drop-shadow(0 0 22px rgba(255, 79, 163, 0.85));
+      margin-bottom: 16px;
+    }
+    .heart-path {
+      fill: rgba(255, 79, 163, 0);
+      stroke: #ff4fa3;
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 450;
+      stroke-dashoffset: 450;
+    }
+    #screenHeartFinal.active .heart-path {
+      animation:
+        drawHeart 2.4s ease forwards,
+        fillHeart 0.9s ease 2.2s forwards,
+        pulseHeart 1.3s ease-in-out 3.1s infinite;
+    }
+    @keyframes drawHeart {
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+    @keyframes fillHeart {
+      to {
+        fill: rgba(255, 79, 163, 0.25);
+        stroke: #ff1e62;
+      }
+    }
+    @keyframes pulseHeart {
+      0%, 100% { transform: scale(1); transform-origin: center; }
+      50% { transform: scale(1.06); transform-origin: center; }
+    }
+
+    .confetti {
+      position: fixed;
+      width: 8px;
+      height: 8px;
+      top: -10px;
+      z-index: 99;
+      pointer-events: none;
+      animation: fall linear forwards;
+    }
+    @keyframes fall {
+      to { transform: translateY(105vh) rotate(720deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="glow-orb orb-pink"></div>
+  <div class="glow-orb orb-red"></div>
+  <div class="particles" id="particles"></div>
+
+  <!-- Ses Dosyaları -->
+  <audio id="sadAudio" src="uzgun.mp3" loop preload="auto"></audio>
+  <audio id="winAudio" src="zafer.mp3" preload="auto"></audio>
+
+  <div class="container">
+    <!-- 1. EKRAN: GİRİŞ -->
+    <div class="screen active" id="screen1">
+      <div class="badge">Özel Dosya</div>
+      <div class="kitty-hero">
+        <svg viewBox="0 0 100 100" width="112" height="112">
+          <path d="M22 36 L18 14 L40 28 Z" fill="#fff" stroke="#2b1020" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M78 36 L82 14 L60 28 Z" fill="#fff" stroke="#2b1020" stroke-width="4" stroke-linejoin="round"/>
+          <ellipse cx="50" cy="56" rx="34" ry="26" fill="#fff" stroke="#2b1020" stroke-width="4"/>
+          <ellipse cx="36" cy="55" rx="3.5" ry="5" fill="#2b1020"/>
+          <ellipse cx="64" cy="55" rx="3.5" ry="5" fill="#2b1020"/>
+          <ellipse cx="50" cy="61" rx="4.5" ry="3" fill="#ffd166" stroke="#2b1020" stroke-width="2"/>
+          <line x1="12" y1="52" x2="26" y2="54" stroke="#2b1020" stroke-width="3" stroke-linecap="round"/>
+          <line x1="10" y1="60" x2="25" y2="60" stroke="#2b1020" stroke-width="3" stroke-linecap="round"/>
+          <line x1="88" y1="52" x2="74" y2="54" stroke="#2b1020" stroke-width="3" stroke-linecap="round"/>
+          <line x1="90" y1="60" x2="75" y2="60" stroke="#2b1020" stroke-width="3" stroke-linecap="round"/>
+          <path d="M67 28 C60 18 52 22 57 32 C61 36 66 33 67 28Z" fill="#e61c3a" stroke="#2b1020" stroke-width="2.5"/>
+          <path d="M67 28 C76 18 84 24 78 33 C74 37 69 34 67 28Z" fill="#ff4fa3" stroke="#2b1020" stroke-width="2.5"/>
+          <circle cx="67" cy="29" r="4" fill="#ff85b3" stroke="#2b1020" stroke-width="2"/>
+        </svg>
+      </div>
+      <h1>Senin için yaptımm, lütfen açar mısın???</h1>
+      <button class="btn" onclick="goToScreen(2)">Aç :)</button>
+    </div>
+
+    <!-- 2. EKRAN: CEVABI "BEN" OLAN SORU -->
+    <div class="screen" id="screen2">
+      <div class="badge">Hızlı Soru</div>
+      <h1>Vi, Jinx, Cait ve Hello Kitty aynı odaya girse… şekersiz çayını kiminle içmek isterdin?</h1>
+
+      <div class="joke-text" id="jokeText">Doğru cevabı seçersen devam edebilirsin.</div>
+
+      <div class="meme-box" id="memeBox">
+        <img id="memeImg" src="1.jpeg" alt="Komik Tepki" />
+      </div>
+
+      <div class="options-grid" id="optionsGrid">
+        <button class="opt-btn correct" id="btnBen" onclick="chooseBen()">Ben</button>
+        <button class="opt-btn wrong-btn" onclick="chooseWrong(this)">Hello Kitty</button>
+        <button class="opt-btn wrong-btn" onclick="chooseWrong(this)">Jinx</button>
+        <button class="opt-btn wrong-btn" onclick="chooseWrong(this)">Caitlyn</button>
+        <button class="opt-btn wrong-btn" onclick="chooseWrong(this)">VI</button>
+      </div>
+    </div>
+
+    <!-- 2.5 EKRAN: ZAFER EKRANI -->
+    <div class="screen" id="screenVictory">
+      <div class="badge">Doğru Cevap!</div>
+      <h1>İşte bu, zafer benim!</h1>
+      <div class="victory-photo-wrap">
+        <img src="zafer.jpeg" alt="Zafer Fotoğrafı" />
+      </div>
+      <button class="btn" onclick="goToScreen(3)">Çabuk Diğerine geçç</button>
+    </div>
+
+    <!-- 3. EKRAN: 3 ADET SÜRPRİZ KARTI -->
+    <div class="screen" id="screen3">
+      <div class="badge">3 Küçük Kart</div>
+      <h1>Hepsini tek tek açç.</h1>
+      <p style="margin-bottom: 16px;">Bak bakalım ne varmışşşş.</p>
+
+      <div class="cards-stack">
+        <div class="flip-card" onclick="flipCard(this)">
+          <div class="flip-inner">
+            <div class="flip-front">1. Kartı Aç ✨</div>
+            <div class="flip-back">Sesinin ne kadar güzel olduğundan bahsetmiş miydim? Bahsettiysem de banane her zaman söylemeye devam edeceğim sesine bayılıyorummmmm.</div>
+          </div>
+        </div>
+
+        <div class="flip-card" onclick="flipCard(this)">
+          <div class="flip-inner">
+            <div class="flip-front">2. Kartı Aç 🎀</div>
+            <div class="flip-back">Gülüşün ayrı bir olay, beni benden alıyor. Hep gül istiyorum. Kahkalarla...</div>
+          </div>
+        </div>
+
+        <div class="flip-card" onclick="flipCard(this)">
+          <div class="flip-inner">
+            <div class="flip-front">3. Kartı Aç 💖</div>
+            <div class="flip-back">Ve o Hello Kitty'li forman... Daha üstünde göremedim ama sana çok yakıştığına adım kadar eminim. Belki bi gün üstünde de görürüm?</div>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn btn-next-final" id="btnToFinal" onclick="goToFinal()">SON SAYFAYI AÇÇ</button>
+    </div>
+
+    <!-- 4. EKRAN: EHLİYET SORUSU -->
+    <div class="screen" id="screen4">
+      <div class="badge">Son Test • Ehliyet</div>
+      <h1>Kavşakta geçiş üstünlüğü ilk kimindir?</h1>
+
+      <div class="quiz-feedback" id="quizFeedback"></div>
+
+      <div class="options-grid">
+        <button class="opt-btn" onclick="wrongDriveAnswer()">İtfaiye</button>
+        <button class="opt-btn" onclick="correctDriveAnswer()">Ambulans</button>
+        <button class="opt-btn" onclick="wrongDriveAnswer()">Polis</button>
+        <button class="opt-btn" onclick="wrongDriveAnswer()">Sivil savunma aracı</button>
+        <button class="opt-btn special-ozlem" onclick="ozlemDriveAnswer()">Özlem (yani ben)</button>
+      </div>
+    </div>
+
+    <!-- 4.5 EKRAN: ALKIŞLAYAN KEDİ VİDEOSU VE FİNAL -->
+    <div class="screen" id="screenCatFinal">
+      <div class="badge">Tebrik Ederimmmm!</div>
+      <div class="video-wrap">
+        <video id="catVideo" src="kedi.mp4" controls playsinline muted autoplay loop preload="auto"></video>
+      </div>
+
+      <div class="coupon">
+        <strong>Doğru bildiğin için sana kahve borçlandım yaa :)</strong>
+        Ne zaman istersen bu hakkını kullanabilirsin.
+        <span class="coruh-note">Ha bi de istersen Çoruh'a karşı bağırarak şarkı da söyleyebiliriz.</span>
+      </div>
+
+      <button class="btn" onclick="goToHeartFinal()">Son Sayfaya Geç</button>
+    </div>
+
+    <!-- 5. EKRAN: ÇİZİLEN KOCAMAN KALP (EN SON SAYFA) -->
+    <div class="screen" id="screenHeartFinal">
+      <div class="badge">Sana Özel</div>
+      <div class="heart-stage">
+        <svg class="big-heart-svg" viewBox="0 0 120 110">
+          <path class="heart-path" d="M60 98 C25 72 8 50 8 30 C8 14 21 6 35 6 C46 6 54 12 60 22 C66 12 74 6 85 6 C99 6 112 14 112 30 C112 50 95 72 60 98 Z" />
+        </svg>
+        <h1>İyi ki varsın!</h1>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Şarkı başlangıç saniyeleri (istediğin saniyeyi buraya yaz)
+    const sadStartTime = 0; // uzgun.mp3 kaçıncı saniyeden başlasın? (örn: 15)
+    const winStartTime = 0; // zafer.mp3 kaçıncı saniyeden başlasın? (örn: 10)
+
+    // Arka plan partikülleri oluştur
+    const particleContainer = document.getElementById('particles');
+    const particleColors = ['#ff4fa3', '#ff85b3', '#e61c3a', '#ffb3d9', '#ffffff'];
+    for (let i = 0; i < 28; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      const size = Math.random() * 6 + 3;
+      p.style.width = size + 'px';
+      p.style.height = size + 'px';
+      p.style.left = Math.random() * 100 + 'vw';
+      p.style.background = particleColors[Math.floor(Math.random() * particleColors.length)];
+      p.style.boxShadow = `0 0 ${size * 2}px ${p.style.background}`;
+      p.style.animationDuration = (Math.random() * 6 + 5) + 's';
+      p.style.animationDelay = (Math.random() * 5) + 's';
+      particleContainer.appendChild(p);
+    }
+
+    const memeImages = [
+      "1.jpeg", "2.jpeg", "3.jpeg", "4.jpeg", "5.jpeg",
+      "6.jpeg", "7.jpeg", "8.jpeg", "9.jpeg"
+    ];
+
+    const jokeMessages = [
+      "Emin misin?",
+      "Bir daha düşün bence...",
+      "Sistem bu cevabı reddetti.",
+      "Gerçekten mi ya?",
+      "Üstteki pembe butona basmak bu kadar zor olmamalı.",
+      "Kalbimi kırdın şu an.",
+      "Hâlâ yanlış şıkka basıyorsun.",
+      "Sabrım sınanıyor.",
+      "Tamam şaka bitti, 'Ben'e tıkla artık!"
+    ];
+
+    let wrongClicks = 0;
+    let benScale = 1;
+    let flippedCount = 0;
+    const sadAudio = document.getElementById('sadAudio');
+    const winAudio = document.getElementById('winAudio');
+    const catVideo = document.getElementById('catVideo');
+
+    function stopAllAudio() {
+      sadAudio.pause();
+      sadAudio.currentTime = 0;
+      winAudio.pause();
+      winAudio.currentTime = 0;
+      if (catVideo) {
+        catVideo.pause();
+      }
+    }
+
+    function goToScreen(num) {
+      stopAllAudio();
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      if (num === 'victory') {
+        document.getElementById('screenVictory').classList.add('active');
+      } else if (num === 'catFinal') {
+        document.getElementById('screenCatFinal').classList.add('active');
+      } else if (num === 'heartFinal') {
+        document.getElementById('screenHeartFinal').classList.add('active');
+      } else {
+        document.getElementById('screen' + num).classList.add('active');
+      }
+    }
+
+    function chooseWrong(btn) {
+      const memeBox = document.getElementById('memeBox');
+      const memeImg = document.getElementById('memeImg');
+      const jokeText = document.getElementById('jokeText');
+      const btnBen = document.getElementById('btnBen');
+
+      // Üzgün şarkıyı belirlenen saniyeden başlat
+      if (sadAudio.paused) {
+        sadAudio.currentTime = sadStartTime;
+        sadAudio.play().catch(() => {});
+      }
+
+      // Fotoğraf ve yazı değiştir
+      const idx = wrongClicks % memeImages.length;
+      memeImg.src = memeImages[idx];
+      memeBox.classList.add('visible');
+      jokeText.textContent = jokeMessages[wrongClicks % jokeMessages.length];
+
+      // Yanlış şıkkı küçült
+      let currentScale = parseFloat(btn.dataset.scale || "1");
+      currentScale = Math.max(0.45, currentScale - 0.16);
+      btn.dataset.scale = currentScale;
+      btn.style.transform = `scale(${currentScale})`;
+      btn.style.opacity = Math.max(0.35, currentScale);
+
+      // Doğru şıkkı ("Ben") aşağıya doğru büyüt (üstteki yazı ve fotoğrafı kapatmadan)
+      benScale = Math.min(2.2, benScale + 0.2);
+      btnBen.style.transform = `scale(${benScale})`;
+      btnBen.style.padding = `${13 + wrongClicks * 2}px ${16 + wrongClicks * 2}px`;
+
+      wrongClicks++;
+    }
+
+    function chooseBen() {
+      goToScreen('victory');
+      winAudio.currentTime = winStartTime;
+      winAudio.play().catch(() => {});
+      spawnConfetti(55);
+    }
+
+    function flipCard(card) {
+      if (!card.classList.contains('flipped')) {
+        card.classList.add('flipped');
+        flippedCount++;
+      } else {
+        card.classList.remove('flipped');
+      }
+
+      if (flippedCount >= 3) {
+        document.getElementById('btnToFinal').classList.add('ready');
+      }
+    }
+
+    function goToFinal() {
+      goToScreen(4);
+    }
+
+    function wrongDriveAnswer() {
+      const fb = document.getElementById('quizFeedback');
+      fb.textContent = "Sen yanlış değilsin, tuşu ben yanlış yere koymuşumdur";
+      fb.classList.add('visible');
+    }
+
+    function ozlemDriveAnswer() {
+      const fb = document.getElementById('quizFeedback');
+      fb.textContent = "Yaa çok tatlısın :) Ama yine de doğru şıkkı seçmen gerekiyor!";
+      fb.classList.add('visible');
+    }
+
+    function correctDriveAnswer() {
+      goToScreen('catFinal');
+      catVideo.load();
+      catVideo.play().catch(() => {});
+      spawnConfetti(70);
+    }
+
+    function goToHeartFinal() {
+      goToScreen('heartFinal');
+      spawnConfetti(60);
+    }
+
+    function spawnConfetti(amount) {
+      const colors = ['#ff4fa3', '#e61c3a', '#ffb3d9', '#ffffff', '#ffd166'];
+      for (let i = 0; i < amount; i++) {
+        const c = document.createElement('div');
+        c.className = 'confetti';
+        c.style.left = Math.random() * 100 + 'vw';
+        c.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        c.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+        c.style.animationDuration = (Math.random() * 2 + 2) + 's';
+        c.style.animationDelay = (Math.random() * 0.5) + 's';
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 4500);
+      }
+    }
+  </script>
+</body>
+</html>

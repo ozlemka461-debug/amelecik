@@ -164,7 +164,7 @@
       transform: scale(0.96);
     }
 
-    /* 2. Ekran - Fotoğraf Alanı, Esprili Yazı ve Şıklar */
+    /* 2. Ekran ve Yeni Ekran - Fotoğraf Alanı, Esprili Yazı ve Şıklar */
     .joke-text {
       position: relative;
       z-index: 20;
@@ -180,6 +180,7 @@
       justify-content: center;
       margin-bottom: 12px;
       font-weight: 600;
+      line-height: 1.4;
     }
 
     .meme-box {
@@ -534,7 +535,29 @@
         </div>
       </div>
 
-      <button class="btn btn-next-final" id="btnToFinal" onclick="goToFinal()">SON SAYFAYI AÇÇ</button>
+      <button class="btn btn-next-final" id="btnToFinal" onclick="goToAngryScreen()">SONRAKİ SORUYA GEÇÇ</button>
+    </div>
+
+    <!-- 3.5 EKRAN: BANA SİNİRLENİRSEN SORUSU -->
+    <div class="screen" id="screenAngry">
+      <div class="badge">Önemli Soru</div>
+      <h1>Diyelim ki bana çok sinirlendin, naparsın?</h1>
+
+      <div class="joke-text" id="angryText">Bir şık seç bakalım...</div>
+
+      <div class="meme-box" id="angryMemeBox">
+        <img id="angryMemeImg" src="sinir1.jpeg" alt="Tepki Fotoğrafı" />
+      </div>
+
+      <div class="options-grid" id="angryOptionsGrid">
+        <button class="opt-btn angry-wrong" onclick="chooseAngryWrong('cakarsin', this)">Çakarsın</button>
+        <button class="opt-btn angry-wrong" onclick="chooseAngryWrong('amele', this)">Amele dersin</button>
+        <button class="opt-btn angry-wrong" onclick="chooseAngryWrong('coruh', this)">Çoruh'a atarsın</button>
+        <button class="opt-btn angry-wrong" onclick="chooseAngryWrong('kafa', this)">Kafamı kırarsın</button>
+        <button class="opt-btn special-ozlem" onclick="chooseAngryCorrect()">Çok masum bi şekilde konuşarak çözeriz</button>
+      </div>
+
+      <button class="btn btn-next-final" id="btnAngryNext" style="margin-top: 14px;" onclick="goToFinal()">Sonraki Sayfaya Geç</button>
     </div>
 
     <!-- 4. EKRAN: EHLİYET SORUSU -->
@@ -627,6 +650,32 @@
     const winAudio = document.getElementById('winAudio');
     const catVideo = document.getElementById('catVideo');
 
+    // Yeni soru ("Bana çok sinirlendin") ayarları - her şık için ayrı sayaç ve 2. tıklama mesajı
+    const angryClicks = {
+      cakarsin: 0,
+      amele: 0,
+      coruh: 0,
+      kafa: 0
+    };
+    const angryMessages = {
+      cakarsin: "Olur önce bi tarafa çakarsın sonra diğer yanağımı çeviririm",
+      amele: "Gerekirse nüfusta adımı amele yaparım, senin ağzından çıkan her kelime bana müthiştir",
+      coruh: "Sırf polis seni suçlamasın diye ben atladım derim polise",
+      kafa: "Kafam da sana feda olsun"
+    };
+    const angrySecondMessages = {
+      cakarsin: "Ciddi misin ya?",
+      amele: "Ya hadi amaa",
+      coruh: "Ağlamak üzereyim",
+      kafa: "Al beni parçala tamam ya"
+    };
+    const angryPhotos = {
+      cakarsin: "sinir1.jpeg",
+      amele: "sinir2.jpeg",
+      coruh: "sinir3.jpeg",
+      kafa: "sinir4.jpeg"
+    };
+
     function stopAllAudio() {
       sadAudio.pause();
       sadAudio.currentTime = 0;
@@ -642,6 +691,8 @@
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       if (num === 'victory') {
         document.getElementById('screenVictory').classList.add('active');
+      } else if (num === 'angry') {
+        document.getElementById('screenAngry').classList.add('active');
       } else if (num === 'catFinal') {
         document.getElementById('screenCatFinal').classList.add('active');
       } else if (num === 'heartFinal') {
@@ -702,6 +753,40 @@
       if (flippedCount >= 3) {
         document.getElementById('btnToFinal').classList.add('ready');
       }
+    }
+
+    function goToAngryScreen() {
+      goToScreen('angry');
+    }
+
+    function chooseAngryWrong(type, btn) {
+      angryClicks[type]++;
+      const count = angryClicks[type];
+      const textEl = document.getElementById('angryText');
+      const memeBox = document.getElementById('angryMemeBox');
+      const memeImg = document.getElementById('angryMemeImg');
+
+      if (count === 1) {
+        textEl.textContent = angryMessages[type];
+        memeBox.classList.remove('visible');
+      } else if (count === 2) {
+        textEl.textContent = angrySecondMessages[type];
+        memeImg.src = angryPhotos[type];
+        memeBox.classList.add('visible');
+      } else {
+        textEl.textContent = "Ups kayboldu ya tüh :)";
+        memeBox.classList.remove('visible');
+        btn.style.display = 'none';
+      }
+    }
+
+    function chooseAngryCorrect() {
+      const textEl = document.getElementById('angryText');
+      const memeBox = document.getElementById('angryMemeBox');
+      memeBox.classList.remove('visible');
+      textEl.textContent = "Yaaa sen çok tatlısın çok hoşsun";
+      document.getElementById('btnAngryNext').classList.add('ready');
+      spawnConfetti(45);
     }
 
     function goToFinal() {

@@ -88,6 +88,18 @@
       transition: all 0.4s ease;
     }
 
+    /* Ekran titreme animasyonu */
+    @keyframes screenShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+    .shake {
+      animation: screenShake 0.4s ease;
+    }
+
     .screen {
       display: none;
       animation: fadeIn 0.45s ease forwards;
@@ -164,7 +176,7 @@
       transform: scale(0.96);
     }
 
-    /* 2. Ekran ve Yeni Ekran - Fotoğraf Alanı, Esprili Yazı ve Şıklar */
+    /* 2. Ekran ve Diğer Soru Ekranları */
     .joke-text {
       position: relative;
       z-index: 20;
@@ -187,7 +199,7 @@
       position: relative;
       z-index: 15;
       width: 100%;
-      max-height: 210px;
+      max-height: 360px;
       border-radius: 18px;
       overflow: hidden;
       border: 2px solid rgba(255, 79, 163, 0.45);
@@ -201,9 +213,11 @@
     }
     .meme-box img {
       width: 100%;
-      height: 200px;
-      object-fit: cover;
+      height: auto;
+      max-height: 356px;
+      object-fit: contain;
       display: block;
+      margin: 0 auto;
     }
     @keyframes popIn {
       0% { transform: scale(0.85); opacity: 0; }
@@ -258,9 +272,10 @@
     }
     .victory-photo-wrap img {
       width: 100%;
-      max-height: 260px;
-      object-fit: cover;
+      max-height: 360px;
+      object-fit: contain;
       display: block;
+      margin: 0 auto;
     }
 
     /* 3. Ekran - Flip Kartlar */
@@ -451,7 +466,7 @@
   <audio id="sadAudio" src="uzgun.mp3" loop preload="auto"></audio>
   <audio id="winAudio" src="zafer.mp3" preload="auto"></audio>
 
-  <div class="container">
+  <div class="container" id="mainContainer">
     <!-- 1. EKRAN: GİRİŞ -->
     <div class="screen active" id="screen1">
       <div class="badge">Özel Dosya</div>
@@ -557,7 +572,26 @@
         <button class="opt-btn special-ozlem" onclick="chooseAngryCorrect()">Çok masum bi şekilde konuşarak çözeriz</button>
       </div>
 
-      <button class="btn btn-next-final" id="btnAngryNext" style="margin-top: 14px;" onclick="goToFinal()">Sonraki Sayfaya Geç</button>
+      <button class="btn btn-next-final" id="btnAngryNext" style="margin-top: 14px;" onclick="goToRightScreen()">Sonraki Sayfaya Geç</button>
+    </div>
+
+    <!-- 3.7 EKRAN: HAKLILIK TESTİ -->
+    <div class="screen" id="screenRight">
+      <div class="badge">Kritik Soru</div>
+      <h1>Tartışmalarımızda kim haklı?</h1>
+
+      <div class="joke-text" id="rightText">Eminim doğru bileceksinn</div>
+
+      <div class="meme-box visible" id="rightMemeBox">
+        <img id="rightMemeImg" src="hakli_soru.jpeg" alt="Haklılık Fotoğrafı" />
+      </div>
+
+      <div class="options-grid" id="rightOptionsGrid">
+        <button class="opt-btn" id="btnRightBen" onclick="chooseRightBen()">Ben</button>
+        <button class="opt-btn special-ozlem" id="btnRightSen" onclick="chooseRightSen()">Sen</button>
+      </div>
+
+      <button class="btn btn-next-final" id="btnRightNext" style="margin-top: 14px;" onclick="goToFinal()">Sonraki Sayfaya Geç</button>
     </div>
 
     <!-- 4. EKRAN: EHLİYET SORUSU -->
@@ -650,7 +684,7 @@
     const winAudio = document.getElementById('winAudio');
     const catVideo = document.getElementById('catVideo');
 
-    // Yeni soru ("Bana çok sinirlendin") ayarları - her şık için ayrı sayaç ve 2. tıklama mesajı
+    // "Bana çok sinirlendin" ayarları
     const angryClicks = {
       cakarsin: 0,
       amele: 0,
@@ -661,7 +695,7 @@
       cakarsin: "Olur önce bi tarafa çakarsın sonra diğer yanağımı çeviririm",
       amele: "Gerekirse nüfusta adımı amele yaparım, senin ağzından çıkan her kelime bana müthiştir",
       coruh: "Sırf polis seni suçlamasın diye ben atladım derim polise",
-      kafa: "Kafam da sana feda olsun"
+      kafa: "Canın sağ olsun, sen yeter ki sinirini benden çıkar"
     };
     const angrySecondMessages = {
       cakarsin: "Ciddi misin ya?",
@@ -675,6 +709,9 @@
       coruh: "sinir3.jpeg",
       kafa: "sinir4.jpeg"
     };
+
+    // "Haklılık Testi" ayarları
+    let rightBenClicks = 0;
 
     function stopAllAudio() {
       sadAudio.pause();
@@ -693,6 +730,8 @@
         document.getElementById('screenVictory').classList.add('active');
       } else if (num === 'angry') {
         document.getElementById('screenAngry').classList.add('active');
+      } else if (num === 'right') {
+        document.getElementById('screenRight').classList.add('active');
       } else if (num === 'catFinal') {
         document.getElementById('screenCatFinal').classList.add('active');
       } else if (num === 'heartFinal') {
@@ -708,26 +747,22 @@
       const jokeText = document.getElementById('jokeText');
       const btnBen = document.getElementById('btnBen');
 
-      // Üzgün şarkıyı belirlenen saniyeden başlat
       if (sadAudio.paused) {
         sadAudio.currentTime = sadStartTime;
         sadAudio.play().catch(() => {});
       }
 
-      // Fotoğraf ve yazı değiştir
       const idx = wrongClicks % memeImages.length;
       memeImg.src = memeImages[idx];
       memeBox.classList.add('visible');
       jokeText.textContent = jokeMessages[wrongClicks % jokeMessages.length];
 
-      // Yanlış şıkkı küçült
       let currentScale = parseFloat(btn.dataset.scale || "1");
       currentScale = Math.max(0.45, currentScale - 0.16);
       btn.dataset.scale = currentScale;
       btn.style.transform = `scale(${currentScale})`;
       btn.style.opacity = Math.max(0.35, currentScale);
 
-      // Doğru şıkkı ("Ben") aşağıya doğru büyüt (üstteki yazı ve fotoğrafı kapatmadan)
       benScale = Math.min(2.2, benScale + 0.2);
       btnBen.style.transform = `scale(${benScale})`;
       btnBen.style.padding = `${13 + wrongClicks * 2}px ${16 + wrongClicks * 2}px`;
@@ -787,6 +822,55 @@
       textEl.textContent = "Yaaa sen çok tatlısın çok hoşsun";
       document.getElementById('btnAngryNext').classList.add('ready');
       spawnConfetti(45);
+    }
+
+    function goToRightScreen() {
+      goToScreen('right');
+    }
+
+    function shakeContainer() {
+      const container = document.getElementById('mainContainer');
+      container.classList.remove('shake');
+      void container.offsetWidth;
+      container.classList.add('shake');
+    }
+
+    function chooseRightBen() {
+      rightBenClicks++;
+      const textEl = document.getElementById('rightText');
+      const imgEl = document.getElementById('rightMemeImg');
+      const btnBen = document.getElementById('btnRightBen');
+
+      if (rightBenClicks === 1) {
+        imgEl.src = "hakli_ben1.jpeg";
+        textEl.textContent = "Bu cevap çok fazla mantıksız";
+        btnBen.style.transform = "translateX(22px)";
+        shakeContainer();
+      } else if (rightBenClicks === 2) {
+        imgEl.src = "hakli_ben2.jpeg";
+        textEl.textContent = "Saçmikleme lütfen";
+        btnBen.style.transform = "translateX(22px) scale(0.75)";
+      } else {
+        imgEl.src = "hakli_ben3.jpeg";
+        textEl.textContent = "Elbette sen haklısın, başka bir seçenek mevcut değil";
+        btnBen.style.display = "none";
+      }
+    }
+
+    function chooseRightSen() {
+      const textEl = document.getElementById('rightText');
+      const imgEl = document.getElementById('rightMemeImg');
+      const btnNext = document.getElementById('btnRightNext');
+
+      if (rightBenClicks === 0) {
+        imgEl.src = "hakli_sen_once.jpeg";
+        textEl.textContent = "Sorunun cevabını biliyorsun ama bence diğerini de denemelisin";
+      } else {
+        imgEl.src = "hakli_sen_sonra.jpeg";
+        textEl.textContent = "Başka şansımız yok zaten fıstığım";
+        btnNext.classList.add('ready');
+        spawnConfetti(50);
+      }
     }
 
     function goToFinal() {

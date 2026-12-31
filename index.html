@@ -73,6 +73,33 @@
       100% { transform: translateY(-10vh) scale(1.1); opacity: 0; }
     }
 
+    /* Yılbaşı kar yağışı */
+    .snow-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+      display: none;
+    }
+    .snow-container.active {
+      display: block;
+    }
+    .snowflake {
+      position: absolute;
+      top: -15px;
+      color: rgba(255, 255, 255, 0.85);
+      user-select: none;
+      animation: snowFall linear infinite;
+      text-shadow: 0 0 6px rgba(255, 179, 217, 0.6);
+    }
+    @keyframes snowFall {
+      0% { transform: translateY(-15px) translateX(0) rotate(0deg); opacity: 0; }
+      10% { opacity: 0.9; }
+      90% { opacity: 0.85; }
+      100% { transform: translateY(105vh) translateX(25px) rotate(360deg); opacity: 0; }
+    }
+
     .container {
       position: relative;
       z-index: 2;
@@ -397,6 +424,70 @@
       color: #ff99cc;
     }
 
+    /* 4.8 Ekran - 2027 Yılbaşı Mektubu ve Açan Çiçek */
+    .letter-box {
+      background: rgba(255, 79, 163, 0.08);
+      border: 1px solid rgba(255, 133, 179, 0.4);
+      border-radius: 20px;
+      padding: 22px 18px;
+      margin-bottom: 18px;
+      min-height: 160px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      box-shadow: inset 0 0 20px rgba(255, 79, 163, 0.08);
+    }
+    .letter-text {
+      font-size: 15px;
+      line-height: 1.65;
+      color: #ffe6f2;
+      white-space: pre-wrap;
+      margin: 0;
+    }
+    .letter-cursor {
+      display: inline-block;
+      width: 2px;
+      height: 16px;
+      background: #ff85b3;
+      margin-left: 3px;
+      vertical-align: middle;
+      animation: blinkCursor 0.8s infinite;
+    }
+    @keyframes blinkCursor {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    .bloom-flower {
+      width: 68px;
+      height: 68px;
+      opacity: 0;
+      transform: scale(0.2) rotate(-25deg);
+      transition: opacity 0.8s ease, transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+      filter: drop-shadow(0 0 12px rgba(255, 79, 163, 0.75));
+      display: none;
+    }
+    .bloom-flower.show {
+      display: block;
+    }
+    .bloom-flower.bloom {
+      opacity: 1;
+      transform: scale(1) rotate(0deg);
+    }
+    .bloom-flower .petal {
+      transform-origin: 50px 50px;
+      transition: transform 1s ease;
+    }
+    .bloom-flower.bloom .petal-1 { transform: rotate(0deg) scale(1); }
+    .bloom-flower.bloom .petal-2 { transform: rotate(60deg) scale(1); }
+    .bloom-flower.bloom .petal-3 { transform: rotate(120deg) scale(1); }
+    .bloom-flower.bloom .petal-4 { transform: rotate(180deg) scale(1); }
+    .bloom-flower.bloom .petal-5 { transform: rotate(240deg) scale(1); }
+    .bloom-flower.bloom .petal-6 { transform: rotate(300deg) scale(1); }
+
     /* 5. Ekran - Çizilerek Çıkan Kocaman Kalp */
     .heart-stage {
       display: flex;
@@ -461,6 +552,7 @@
   <div class="glow-orb orb-pink"></div>
   <div class="glow-orb orb-red"></div>
   <div class="particles" id="particles"></div>
+  <div class="snow-container" id="snowContainer"></div>
 
   <!-- Ses Dosyaları -->
   <audio id="sadAudio" src="uzgun.mp3" loop preload="auto"></audio>
@@ -578,9 +670,9 @@
     <!-- 3.7 EKRAN: HAKLILIK TESTİ -->
     <div class="screen" id="screenRight">
       <div class="badge">Kritik Soru</div>
-      <h1>Tartışmalarımızda kim haklı?</h1>
+      <h1>Bundan sonraki tartışmalarda kim haklı?</h1>
 
-      <div class="joke-text" id="rightText">Eminim doğru bileceksinn</div>
+      <div class="joke-text" id="rightText">Doğru kararı ver bakalım...</div>
 
       <div class="meme-box visible" id="rightMemeBox">
         <img id="rightMemeImg" src="hakli_soru.jpeg" alt="Haklılık Fotoğrafı" />
@@ -623,7 +715,29 @@
         <span class="coruh-note">Ha bi de istersen Çoruh'a karşı bağırarak şarkı da söyleyebiliriz.</span>
       </div>
 
-      <button class="btn" onclick="goToHeartFinal()">Son Sayfaya Geç</button>
+      <button class="btn" onclick="goToNewYearScreen()">Sonraki Sayfaya geç</button>
+    </div>
+
+    <!-- 4.8 EKRAN: 2027 YILBAŞI MEKTUBU -->
+    <div class="screen" id="screenNewYear">
+      <div class="badge">2027 ilk günü hatırası</div>
+      <h1>2027'ye Girerken...</h1>
+
+      <div class="letter-box">
+        <p class="letter-text" id="newYearText">Sana küçük bir yeni yıl notu bıraktım...</p>
+        <svg class="bloom-flower" id="bloomFlower" viewBox="0 0 100 100">
+          <ellipse class="petal petal-1" cx="50" cy="26" rx="12" ry="22" fill="#ff4fa3" opacity="0.9"/>
+          <ellipse class="petal petal-2" cx="50" cy="26" rx="12" ry="22" fill="#ff85b3" opacity="0.9"/>
+          <ellipse class="petal petal-3" cx="50" cy="26" rx="12" ry="22" fill="#ff4fa3" opacity="0.9"/>
+          <ellipse class="petal petal-4" cx="50" cy="26" rx="12" ry="22" fill="#ff85b3" opacity="0.9"/>
+          <ellipse class="petal petal-5" cx="50" cy="26" rx="12" ry="22" fill="#ff4fa3" opacity="0.9"/>
+          <ellipse class="petal petal-6" cx="50" cy="26" rx="12" ry="22" fill="#ff85b3" opacity="0.9"/>
+          <circle cx="50" cy="50" r="11" fill="#ffd166" stroke="#ff4fa3" stroke-width="2"/>
+        </svg>
+      </div>
+
+      <button class="btn" id="btnOpenLetter" onclick="openNewYearLetter()">Notu Aç ✉️</button>
+      <button class="btn btn-next-final" id="btnNewYearNext" style="display: none; margin-top: 10px;" onclick="goToHeartFinal()">Son Sürprize Geç</button>
     </div>
 
     <!-- 5. EKRAN: ÇİZİLEN KOCAMAN KALP (EN SON SAYFA) -->
@@ -658,6 +772,20 @@
       p.style.animationDuration = (Math.random() * 6 + 5) + 's';
       p.style.animationDelay = (Math.random() * 5) + 's';
       particleContainer.appendChild(p);
+    }
+
+    // Yılbaşı kar taneleri oluştur
+    const snowContainer = document.getElementById('snowContainer');
+    const snowChars = ['❄', '❅', '•'];
+    for (let i = 0; i < 32; i++) {
+      const flake = document.createElement('div');
+      flake.className = 'snowflake';
+      flake.textContent = snowChars[Math.floor(Math.random() * snowChars.length)];
+      flake.style.left = Math.random() * 100 + 'vw';
+      flake.style.fontSize = (Math.random() * 10 + 10) + 'px';
+      flake.style.animationDuration = (Math.random() * 5 + 5) + 's';
+      flake.style.animationDelay = (Math.random() * 5) + 's';
+      snowContainer.appendChild(flake);
     }
 
     const memeImages = [
@@ -713,6 +841,10 @@
     // "Haklılık Testi" ayarları
     let rightBenClicks = 0;
 
+    // 2027 Yılbaşı mektubu metni
+    const newYearMessage = "Yeni bir yıla girdik, ne olacağını ne sen ne de ben ne olacağını kestiremeyiz ikimizde çoğu şeyin farkındayız yine de her şeye rağmen yeni yıl sana mutluluk, sağlık, huzur getirsin. Ben yine sözümün arkasındayım. İyi ki geldin. Yüzün hep gülsün. Mutlu seneler :)";
+    let letterStarted = false;
+
     function stopAllAudio() {
       sadAudio.pause();
       sadAudio.currentTime = 0;
@@ -734,10 +866,15 @@
         document.getElementById('screenRight').classList.add('active');
       } else if (num === 'catFinal') {
         document.getElementById('screenCatFinal').classList.add('active');
+      } else if (num === 'newYear') {
+        document.getElementById('screenNewYear').classList.add('active');
+        snowContainer.classList.add('active');
       } else if (num === 'heartFinal') {
         document.getElementById('screenHeartFinal').classList.add('active');
+        snowContainer.classList.add('active');
       } else {
         document.getElementById('screen' + num).classList.add('active');
+        snowContainer.classList.remove('active');
       }
     }
 
@@ -864,7 +1001,7 @@
 
       if (rightBenClicks === 0) {
         imgEl.src = "hakli_sen_once.jpeg";
-        textEl.textContent = "Sorunun cevabını biliyorsun ama bence diğerini de denemelisin";
+        textEl.textContent = "Biliyorsun ama sorunun cevabını, bence diğerini de denemelisin";
       } else {
         imgEl.src = "hakli_sen_sonra.jpeg";
         textEl.textContent = "Başka şansımız yok zaten fıstığım";
@@ -894,6 +1031,42 @@
       catVideo.load();
       catVideo.play().catch(() => {});
       spawnConfetti(70);
+    }
+
+    function goToNewYearScreen() {
+      goToScreen('newYear');
+    }
+
+    function openNewYearLetter() {
+      if (letterStarted) return;
+      letterStarted = true;
+      const openBtn = document.getElementById('btnOpenLetter');
+      const nextBtn = document.getElementById('btnNewYearNext');
+      const textEl = document.getElementById('newYearText');
+
+      openBtn.style.display = 'none';
+      textEl.innerHTML = '';
+
+      const cursor = document.createElement('span');
+      cursor.className = 'letter-cursor';
+
+      let i = 0;
+      function typeWriter() {
+        if (i < newYearMessage.length) {
+          textEl.textContent = newYearMessage.slice(0, i + 1);
+          textEl.appendChild(cursor);
+          i++;
+          setTimeout(typeWriter, 42);
+        } else {
+          cursor.remove();
+          const flower = document.getElementById('bloomFlower');
+          flower.classList.add('show');
+          setTimeout(() => flower.classList.add('bloom'), 80);
+          nextBtn.style.display = 'inline-flex';
+          nextBtn.classList.add('ready');
+        }
+      }
+      typeWriter();
     }
 
     function goToHeartFinal() {
